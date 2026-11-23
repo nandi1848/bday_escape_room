@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Birthday Escape Room — Prototype</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #f4eee1;
+        --bg-deep: #eadfc8;
+        --panel: #fffaf0;
+        --panel-2: #f8f1de;
+        --ink: #262019;
+        --ink-soft: #5c5344;
+        --line: #d8cbae;
+        --brass: #a8742c;
+        --brass-bright: #c98f35;
+        --teal: #14655f;
+        --teal-deep: #0d4a45;
+        --coral: #cf4f36;
+        --gold-row: #f3d98b;
+        --shadow: 0 10px 30px rgba(64, 48, 16, .14);
+        --tile: #efe6d0;
+        --tile-ink: #262019;
+        --good: #2e7d46;
+        --bad: #c0392b;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #171410;
+          --bg-deep: #100e0a;
+          --panel: #241f16;
+          --panel-2: #2c2619;
+          --ink: #f2ead6;
+          --ink-soft: #c4b896;
+          --line: #453b28;
+          --brass: #d9a441;
+          --brass-bright: #eebd63;
+          --teal: #3fae9f;
+          --teal-deep: #2b7f74;
+          --coral: #e0705a;
+          --gold-row: #6b5518;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+          --tile: #33291a;
+          --tile-ink: #f2ead6;
+          --good: #6fce8b;
+          --bad: #ff8a7a;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "DM Sans", system-ui, sans-serif;
+        background:
+          radial-gradient(1200px 500px at 50% -120px, var(--bg-deep), transparent 70%),
+          var(--bg);
+        color: var(--ink);
+        min-height: 100vh;
+      }
+      button { font: inherit; cursor: pointer; }
+      button, [role="button"] { min-height: 2.75rem; }
+
+      .wrap { max-width: 660px; margin: 0 auto; padding: 18px 16px 64px; }
+
+      /* ---------- Header: doors + code fragments ---------- */
+      .topbar {
+        position: sticky; top: 0; z-index: 20;
+        margin: 0 -16px; padding: 10px 16px 12px;
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--line);
+      }
+      .topbar-inner { max-width: 660px; margin: 0 auto; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+      .doors { display: flex; gap: 8px; }
+      .door-btn {
+        display: flex; flex-direction: column; align-items: center; gap: 3px;
+        background: none; border: 0; padding: 4px 6px; min-height: 3rem;
+        color: var(--ink-soft); font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+      }
+      .door-icon {
+        width: 30px; height: 40px; border-radius: 15px 15px 3px 3px;
+        border: 2px solid var(--line); background: var(--panel-2);
+        position: relative; transition: all .25s;
+      }
+      .door-icon::after {
+        content: ""; position: absolute; right: 5px; top: 50%; width: 5px; height: 5px;
+        border-radius: 50%; background: var(--line); transform: translateY(-50%);
+      }
+      .door-btn.unlocked .door-icon { border-color: var(--brass); }
+      .door-btn.done .door-icon { background: var(--teal); border-color: var(--teal-deep); }
+      .door-btn.done .door-icon::after { background: #fff3cf; }
+      .door-btn.current .door-icon { border-color: var(--brass-bright); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brass-bright) 30%, transparent); }
+      .door-btn:disabled { opacity: .45; cursor: not-allowed; }
+      .fragments { margin-left: auto; text-align: right; }
+      .fragments .label { font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); }
+      .frag-row { display: flex; gap: 6px; justify-content: flex-end; margin-top: 3px; }
+      .frag {
+        width: 30px; height: 36px; display: grid; place-items: center;
+        border: 1.5px dashed var(--line); border-radius: 6px;
+        font-family: "DM Serif Display", serif; font-size: 1.15rem; color: var(--ink-soft);
+        background: var(--panel);
+      }
+      .frag.got { border: 1.5px solid var(--brass); color: var(--brass); background: color-mix(in srgb, var(--brass) 10%, var(--panel)); }
+
+      /* ---------- Screens ---------- */
+      .screen { display: none; }
+      .screen.active { display: block; animation: screenIn .45s ease both; }
+      @keyframes screenIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        .screen.active { animation: none; }
+        * { transition: none !important; }
+      }
+
+      .kicker { font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--brass); margin: 26px 0 6px; }
+      h1, h2 { font-family: "DM Serif Display", serif; font-weight: 400; line-height: 1.08; margin: 0 0 10px; }
+      h1 { font-size: clamp(2.3rem, 8vw, 3.4rem); }
+      h2 { font-size: clamp(1.8rem, 6.5vw, 2.5rem); }
+      p { line-height: 1.55; }
+      .lede { font-size: 1.08rem; color: var(--ink-soft); max-width: 34rem; }
+      .story { font-size: 1.02rem; max-width: 34rem; }
+
+      .card {
+        background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+        box-shadow: var(--shadow); padding: 20px; margin: 20px 0;
+      }
+      .note {
+        font-family: "Caveat", cursive; font-size: 1.45rem; line-height: 1.3;
+        background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px;
+        padding: 14px 18px; transform: rotate(-.6deg); margin: 18px 0;
+      }
+      .note .sig { display: block; text-align: right; margin-top: 6px; }
+
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        border-radius: 10px; border: 1px solid transparent; padding: 12px 22px;
+        font-weight: 700; font-size: 1rem; min-height: 3rem; text-decoration: none;
+        transition: transform .12s, background .2s, box-shadow .2s;
+      }
+      .btn:active { transform: scale(.97); }
+      .btn-primary { background: var(--teal); color: #fff; box-shadow: 0 6px 16px rgba(13, 74, 69, .25); }
+      .btn-primary:hover { background: var(--teal-deep); }
+      .btn-brass { background: var(--brass); color: #fff; }
+      .btn-brass:hover { background: var(--brass-bright); }
+      .btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+      .btn-ghost:hover { border-color: var(--brass); color: var(--brass); }
+      .btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+      .btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+
+      .rules { display: grid; gap: 10px; margin: 18px 0; padding: 0; list-style: none; }
+      .rules li { display: flex; gap: 12px; align-items: flex-start; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+      .rules .n {
+        flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%;
+        background: var(--brass); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: .9rem;
+      }
+      .rules p { margin: 2px 0 0; }
+
+      .feedback { min-height: 1.5em; font-weight: 600; margin: 12px 0 0; }
+      .feedback.good { color: var(--good); }
+      .feedback.bad { color: var(--bad); }
+
+      .hint-box { display: none; margin-top: 14px; border-top: 1px dashed var(--line); padding-top: 12px; }
+      .hint-box.open { display: block; }
+      .hint-box p { margin: 6px 0; color: var(--ink-soft); }
+      .hint-box p::before { content: "Hint — "; font-weight: 700; color: var(--brass); }
+
+      .fragment-reveal {
+        display: none; margin-top: 18px; padding: 16px; border-radius: 12px;
+        border: 1.5px solid var(--brass); background: color-mix(in srgb, var(--brass) 9%, var(--panel));
+        text-align: center;
+      }
+      .fragment-reveal.show { display: block; animation: screenIn .5s ease both; }
+      .fragment-reveal .big-digit { font-family: "DM Serif Display", serif; font-size: 3rem; color: var(--brass); line-height: 1; }
+      .fragment-reveal p { margin: 6px 0 12px; }
+
+      .shake { animation: shake .4s ease; }
+      @keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(3px); } }
+
+      /* ---------- Room 1: grouping ---------- */
+      .solved-groups { display: grid; gap: 8px; margin-bottom: 10px; }
+      .solved-row {
+        border-radius: 10px; padding: 12px 14px; text-align: center; color: #262019;
+        animation: screenIn .45s ease both;
+      }
+      .solved-row .gname { font-weight: 800; letter-spacing: .05em; font-size: .92rem; }
+      .solved-row .gwords { font-size: .95rem; margin-top: 2px; }
+      .g-yellow { background: #f9df6d; } .g-green { background: #a0c35a; }
+      .g-blue { background: #b0c4ef; } .g-plum { background: #ba81c5; }
+      .tile-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+      .tile {
+        border: 0; border-radius: 10px; background: var(--tile); color: var(--tile-ink);
+        font-weight: 700; font-size: clamp(.82rem, 3.4vw, 1.02rem); padding: 10px 4px;
+        min-height: 4.2rem; display: grid; place-items: center; text-align: center;
+        transition: background .15s, color .15s, transform .12s; word-break: break-word;
+      }
+      .tile:active { transform: scale(.96); }
+      .tile.selected { background: #4c4436; color: #fdf6e0; }
+      @media (prefers-color-scheme: dark) { .tile.selected { background: #e8dcc0; color: #262019; } }
+      .mistakes { color: var(--ink-soft); font-size: .92rem; margin-top: 10px; }
+      .mistakes .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--line); margin-right: 4px; vertical-align: middle; }
+      .mistakes .dot.lost { background: var(--coral); }
+
+      /* ---------- Room 2: letter sudoku ---------- */
+      .sudoku-wrap { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+      .sudoku {
+        display: grid; grid-template-columns: repeat(6, 1fr); width: min(100%, 380px);
+        border: 3px solid var(--ink); border-radius: 6px; overflow: hidden; background: var(--panel);
+      }
+      .cell {
+        aspect-ratio: 1; display: grid; place-items: center; border: 0; padding: 0;
+        font-size: clamp(1.15rem, 5.5vw, 1.6rem); font-weight: 500; background: transparent; color: var(--teal);
+        border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-height: 0;
+        font-family: "DM Sans", sans-serif;
+      }
+      .cell:nth-child(6n) { border-right: 0; }
+      .cell.br { border-right: 2.5px solid var(--ink); }
+      .cell.bb { border-bottom: 2.5px solid var(--ink); }
+      .cell.given { font-weight: 800; color: var(--ink); cursor: default; }
+      .cell.gold { background: color-mix(in srgb, var(--gold-row) 55%, transparent); }
+      .cell.sel { outline: 3px solid var(--brass-bright); outline-offset: -3px; }
+      .cell.wrong { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
+      .cell.right-flash { color: var(--good); }
+      .palette { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+      .pal-btn {
+        width: 52px; height: 52px; border-radius: 10px; border: 1.5px solid var(--line);
+        background: var(--panel-2); font-size: 1.3rem; font-weight: 700; color: var(--ink);
+      }
+      .pal-btn:hover { border-color: var(--brass); }
+      .pal-btn.erase { width: auto; padding: 0 16px; font-size: .95rem; }
+
+      /* ---------- Room 3: sequence ---------- */
+      .seq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      @media (max-width: 480px) { .seq-grid { grid-template-columns: 1fr; } }
+      .seq-tile {
+        position: relative; text-align: left; border: 1.5px solid var(--line); border-radius: 12px;
+        background: var(--panel-2); padding: 16px 16px 16px 18px; font-size: 1.02rem; font-weight: 600;
+        color: var(--ink); min-height: 4rem; transition: all .2s;
+      }
+      .seq-tile small { display: block; font-weight: 400; color: var(--ink-soft); margin-top: 3px; font-size: .88rem; }
+      .seq-tile.placed { border-color: var(--teal); background: color-mix(in srgb, var(--teal) 12%, var(--panel)); cursor: default; }
+      .seq-badge {
+        position: absolute; top: -10px; right: -6px; width: 28px; height: 28px; border-radius: 50%;
+        background: var(--teal); color: #fff; display: grid; place-items: center; font-size: .9rem; font-weight: 800;
+        box-shadow: var(--shadow);
+      }
+
+      /* ---------- Room 4: lock ---------- */
+      .lock-body {
+        display: flex; gap: 10px; justify-content: center; margin: 22px 0 6px;
+        background: linear-gradient(180deg, var(--brass-bright), var(--brass));
+        padding: 22px 14px; border-radius: 16px; box-shadow: var(--shadow);
+      }
+      .wheel { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+      .wheel button {
+        width: 56px; height: 40px; border-radius: 8px; border: 0; background: rgba(255,255,255,.28);
+        color: #fff; font-size: 1.1rem; font-weight: 800; min-height: 2.5rem;
+      }
+      .wheel button:active { background: rgba(255,255,255,.5); }
+      .wheel .digit {
+        width: 56px; height: 68px; display: grid; place-items: center; background: #fffaf0; color: #262019;
+        font-family: "DM Serif Display", serif; font-size: 2.4rem; border-radius: 8px;
+        box-shadow: inset 0 3px 8px rgba(0,0,0,.22);
+      }
+      .clue-list { margin: 8px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+      .clue-list li { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+      .clue-list b { color: var(--brass); }
+
+      /* ---------- Reveal ---------- */
+      .reveal-hero { text-align: center; padding-top: 34px; }
+      .cake { font-size: 4.2rem; line-height: 1; margin-bottom: 8px; }
+      .reveal-hero h1 { font-size: clamp(2.6rem, 10vw, 4rem); }
+      .confetti-piece { position: fixed; top: -14px; z-index: 50; pointer-events: none; border-radius: 2px; animation: fall linear forwards; }
+      @keyframes fall { to { transform: translateY(105vh) rotate(720deg); } }
+      @media (prefers-reduced-motion: reduce) { .confetti-piece { display: none; } }
+      .footer-note { margin-top: 44px; text-align: center; color: var(--ink-soft); font-size: .88rem; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- Header -->
+      <div class="topbar">
+        <div class="topbar-inner">
+          <nav class="doors" aria-label="Rooms">
+            <button class="door-btn" id="door-1" data-goto="room1" disabled><span class="door-icon"></span>Room 1</button>
+            <button class="door-btn" id="door-2" data-goto="room2" disabled><span class="door-icon"></span>Room 2</button>
+            <button class="door-btn" id="door-3" data-goto="room3" disabled><span class="door-icon"></span>Room 3</button>
+            <button class="door-btn" id="door-4" data-goto="room4" disabled><span class="door-icon"></span>Lock</button>
+          </nav>
+          <div class="fragments" aria-label="Code fragments found">
+            <div class="label">Final code</div>
+            <div class="frag-row">
+              <span class="frag" id="frag-1">?</span>
+              <span class="frag" id="frag-2">?</span>
+              <span class="frag" id="frag-3">?</span>
+              <span class="frag" id="frag-4">?</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ INTRO ============ -->
+      <section class="screen active" id="screen-intro">
+        <p class="kicker">A birthday escape room</p>
+        <h1>You&rsquo;re locked in.<br />Sorry. (Not sorry.)</h1>
+        <p class="story">Somewhere behind the last door in this little house is your birthday surprise. It is guarded by four doors, three puzzles, and one extremely smug combination lock. Three of the rooms each hide a digit of the final code &mdash; the fourth digit is a riddle, waiting at the lock itself.</p>
+        <div class="note">
+          Happy birthday. I built you a tiny prison of puzzles. Escape it, and the real gift is yours.
+          <span class="sig">&mdash; your captor</span>
+        </div>
+        <ul class="rules">
+          <li><span class="n">1</span><p><strong>No timer, no failing.</strong> Take as long as you like &mdash; wrong guesses just wobble, they never punish.</p></li>
+          <li><span class="n">2</span><p><strong>Hints live in every room.</strong> Stuck is not part of the gift. Tap &ldquo;Need a hint?&rdquo; whenever.</p></li>
+          <li><span class="n">3</span><p><strong>Watch the code bar up top.</strong> Each room you finish fills in one digit &mdash; three digits hide in rooms, and the last one is the lock&rsquo;s own riddle.</p></li>
+        </ul>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="start-btn">Start with Room 1</button>
+        </div>
+      </section>
+
+      <!-- ============ ROOM 1: GROUPING ============ -->
+      <section class="screen" id="screen-room1">
+        <p class="kicker">Room 1 of 4 &middot; The Party Room</p>
+        <h2>Four groups of four</h2>
+        <p class="lede">Sixteen tiles, four hidden groups of four that belong together. Select four tiles and hit Submit. Find all four groups to escape.</p>
+        <div class="card">
+          <div class="solved-groups" id="solved-groups"></div>
+          <div class="tile-grid" id="tile-grid" aria-label="Word tiles"></div>
+          <p class="feedback" id="r1-feedback" aria-live="polite"></p>
+          <p class="mistakes" id="r1-mistakes"></p>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="r1-submit" disabled>Submit</button>
+            <button class="btn btn-ghost" id="r1-shuffle">Shuffle</button>
+            <button class="btn btn-ghost" id="r1-clear">Deselect all</button>
+            <button class="btn btn-ghost" id="r1-hint-btn">Need a hint?</button>
+          </div>
+          <div class="hint-box" id="r1-hints"></div>
+          <div class="fragment-reveal" id="r1-reveal">
+            <div class="big-digit">2</div>
+            <p>A brass plate behind the door reads <strong>2</strong> &mdash; the <strong>first digit</strong> of the final code.</p>
+            <button class="btn btn-brass" data-goto="room2">On to Room 2</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ROOM 2: LETTER SUDOKU ============ -->
+      <section class="screen" id="screen-room2">
+        <p class="kicker">Room 2 of 4 &middot; The Quiet Room</p>
+        <h2>A sudoku, but letters</h2>
+        <p class="lede">Fill the grid so every row, column and 2&times;3 box holds the letters <strong>A, B, E, K, R, Y</strong> exactly once. Tap a cell, then tap a letter. The gold row spells a word when you&rsquo;re done.</p>
+        <div class="card">
+          <div class="sudoku-wrap">
+            <div class="sudoku" id="sudoku-grid" role="grid" aria-label="Letter sudoku grid"></div>
+            <div class="palette" id="sudoku-palette" aria-label="Letter choices"></div>
+          </div>
+          <p class="feedback" id="r2-feedback" aria-live="polite"></p>
+          <div class="btn-row">
+            <button class="btn btn-primary" id="r2-check">Check my grid</button>
+            <button class="btn btn-ghost" id="r2-clear">Clear my letters</button>
+            <button class="btn btn-ghost" id="r2-hint-btn">Need a hint?</button>
+          </div>
+          <div class="hint-box" id="r2-hints"></div>
+          <div class="fragment-reveal" id="r2-reveal">
+            <div class="big-digit">8</div>
+            <p>The solved gold row spells <strong>BAKERY</strong> &mdash; and carved under the grid: <strong>8</strong>, the <strong>second digit</strong>.</p>
+            <button class="btn btn-brass" data-goto="room3">On to Room 3</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ROOM 3: SEQUENCE ============ -->
+      <section class="screen" id="screen-room3">
+        <p class="kicker">Room 3 of 4 &middot; The Memory Room</p>
+        <h2>Put the story in order</h2>
+        <p class="lede">Six moments, all shuffled. Tap them in the order they happened &mdash; from the very first one to tonight. Correct tiles lock in with a number.</p>
+        <div class="card">
+          <div class="seq-grid" id="seq-grid"></div>
+          <p class="feedback" id="r3-feedback" aria-live="polite"></p>
+          <div class="btn-row">
+            <button class="btn btn-ghost" id="r3-reset">Start the story over</button>
+            <button class="btn btn-ghost" id="r3-hint-btn">Need a hint?</button>
+          </div>
+          <div class="hint-box" id="r3-hints"></div>
+          <div class="fragment-reveal" id="r3-reveal">
+            <div class="big-digit">1</div>
+            <p>The last tile flips over: <strong>1</strong> &mdash; the <strong>third digit</strong>. One digit left, and it isn&rsquo;t in a room. It&rsquo;s a question, waiting at the lock.</p>
+            <button class="btn btn-brass" data-goto="room4">Face the final lock</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ ROOM 4: THE LOCK ============ -->
+      <section class="screen" id="screen-room4">
+        <p class="kicker">Room 4 of 4 &middot; The Last Door</p>
+        <h2>The combination lock</h2>
+        <p class="lede">Four wheels. Three digits you&rsquo;ve earned, and one you have to work out. Set the code and try the lock.</p>
+        <div class="card">
+          <div class="lock-body" id="lock-body"></div>
+          <p class="feedback" id="r4-feedback" aria-live="polite" style="text-align:center"></p>
+          <div class="btn-row" style="justify-content:center">
+            <button class="btn btn-primary" id="r4-try">Try the lock</button>
+            <button class="btn btn-ghost" id="r4-hint-btn">Need a hint?</button>
+          </div>
+          <div class="hint-box" id="r4-hints"></div>
+          <h3 style="margin:22px 0 8px">What you&rsquo;ve found</h3>
+          <ul class="clue-list">
+            <li>Room 1 (the groups) gave the first digit: <b id="clue-1">&mdash;</b></li>
+            <li>Room 2 (the sudoku) gave the second digit: <b id="clue-2">&mdash;</b></li>
+            <li>Room 3 (the story) gave the third digit: <b id="clue-3">&mdash;</b></li>
+            <li>The fourth digit was never hidden in a room: <b>it&rsquo;s the number of groups you found back in Room 1.</b></li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ============ REVEAL ============ -->
+      <section class="screen" id="screen-reveal">
+        <div class="reveal-hero">
+          <div class="cake" aria-hidden="true">🎂</div>
+          <p class="kicker">You escaped</p>
+          <h1>Happy Birthday!</h1>
+          <p class="story" style="margin: 0 auto;">Four doors, three puzzles, one lock &mdash; and you walked through all of them. The code was <strong>2814</strong>: the 28th is your day, and the rest is just us counting reasons.</p>
+        </div>
+        <div class="note">
+          One more thing: that code isn&rsquo;t only for this game. Find the box with the real padlock on it &mdash; and try 2814.
+          <span class="sig">&mdash; happy birthday</span>
+        </div>
+        <div class="card" style="text-align:center">
+          <p style="margin-top:0">Want to run it again, or show someone how it&rsquo;s done?</p>
+          <button class="btn btn-ghost" id="play-again">Play again from the top</button>
+        </div>
+      </section>
+
+      <p class="footer-note">A tiny escape room, built with love and an unreasonable number of puzzles.</p>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ================= State & navigation ================= */
+        var state = {
+          current: "intro",
+          unlockedMax: 0,           // highest room index reachable (1..4)
+          done: {room1: false, room2: false, room3: false, room4: false},
+          fragments: {1: null, 2: null, 3: null, 4: null}
+        };
+        var roomIndex = {room1: 1, room2: 2, room3: 3, room4: 4};
+
+        function show(name) {
+          state.current = name;
+          var screens = document.querySelectorAll(".screen");
+          for (var i = 0; i < screens.length; i++) screens[i].classList.remove("active");
+          document.getElementById("screen-" + name).classList.add("active");
+          if (roomIndex[name]) {
+            state.unlockedMax = Math.max(state.unlockedMax, roomIndex[name]);
+          }
+          refreshDoors();
+          window.scrollTo({top: 0, behavior: "smooth"});
+        }
+
+        function refreshDoors() {
+          for (var n = 1; n <= 4; n++) {
+            var btn = document.getElementById("door-" + n);
+            var key = "room" + n;
+            btn.disabled = n > state.unlockedMax;
+            btn.classList.toggle("unlocked", n <= state.unlockedMax);
+            btn.classList.toggle("done", !!state.done[key]);
+            btn.classList.toggle("current", state.current === key);
+          }
+        }
+
+        function setFragment(pos, digit) {
+          state.fragments[pos] = digit;
+          var el = document.getElementById("frag-" + pos);
+          el.textContent = digit;
+          el.classList.add("got");
+          var clue = document.getElementById("clue-" + pos);
+          if (clue) clue.textContent = digit;
+        }
+
+        function completeRoom(key, nextBtnRevealId) {
+          state.done[key] = true;
+          var idx = roomIndex[key];
+          if (idx < 4) state.unlockedMax = Math.max(state.unlockedMax, idx + 1);
+          refreshDoors();
+          if (nextBtnRevealId) document.getElementById(nextBtnRevealId).classList.add("show");
+        }
+
+        document.querySelectorAll("[data-goto]").forEach(function (el) {
+          el.addEventListener("click", function () { show(el.getAttribute("data-goto")); });
+        });
+        document.getElementById("start-btn").addEventListener("click", function () { show("room1"); });
+
+        /* ================= Hints (progressive) ================= */
+        function makeHints(btnId, boxId, hints) {
+          var level = 0;
+          var btn = document.getElementById(btnId);
+          var box = document.getElementById(boxId);
+          btn.addEventListener("click", function () {
+            box.classList.add("open");
+            if (level < hints.length) {
+              var p = document.createElement("p");
+              p.textContent = hints[level];
+              box.appendChild(p);
+              level++;
+              if (level >= hints.length) { btn.disabled = true; btn.textContent = "No more hints"; }
+            }
+          });
+        }
+
+        /* ================= ROOM 1: grouping ================= */
+        var GROUPS = [
+          {name: "PARTY THINGS", color: "g-yellow", words: ["Cake", "Candle", "Balloon", "Confetti"]},
+          {name: "ESCAPE ROOM KIT", color: "g-green", words: ["Key", "Lock", "Clue", "Map"]},
+          {name: "CARD GAMES", color: "g-blue", words: ["Poker", "Uno", "Bridge", "Solitaire"]},
+          {name: "WORDS BEFORE \u201CDAY\u201D", color: "g-plum", words: ["Birth", "Sun", "Holi", "Every"]}
+        ];
+        var wordToGroup = {};
+        GROUPS.forEach(function (g, gi) { g.words.forEach(function (w) { wordToGroup[w] = gi; }); });
+
+        var r1 = {selected: [], solved: {}, mistakes: 0, over: false};
+        var tileGrid = document.getElementById("tile-grid");
+        var solvedBox = document.getElementById("solved-groups");
+        var r1Feedback = document.getElementById("r1-feedback");
+        var r1Submit = document.getElementById("r1-submit");
+
+        function shuffleArr(a) {
+          for (var i = a.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = a[i]; a[i] = a[j]; a[j] = t;
+          }
+          return a;
+        }
+
+        function unsolvedWords() {
+          var out = [];
+          GROUPS.forEach(function (g, gi) {
+            if (!r1.solved[gi]) g.words.forEach(function (w) { out.push(w); });
+          });
+          return out;
+        }
+
+        function renderTiles(order) {
+          tileGrid.innerHTML = "";
+          order.forEach(function (w) {
+            var b = document.createElement("button");
+            b.className = "tile" + (r1.selected.indexOf(w) >= 0 ? " selected" : "");
+            b.textContent = w;
+            b.setAttribute("aria-pressed", r1.selected.indexOf(w) >= 0 ? "true" : "false");
+            b.addEventListener("click", function () {
+              if (r1.over) return;
+              var i = r1.selected.indexOf(w);
+              if (i >= 0) r1.selected.splice(i, 1);
+              else {
+                if (r1.selected.length >= 4) return;
+                r1.selected.push(w);
+              }
+              r1Feedback.textContent = "";
+              r1Feedback.className = "feedback";
+              renderTiles(order);
+            });
+            tileGrid.appendChild(b);
+          });
+          r1Submit.disabled = r1.selected.length !== 4 || r1.over;
+          tileGrid._order = order;
+        }
+
+        function renderMistakes() {
+          var html = "Guesses that missed: ";
+          for (var i = 0; i < 4; i++) html += '<span class="dot' + (i < r1.mistakes ? " lost" : "") + '"></span>';
+          html += " &mdash; miss four and the tiles start whispering hints.";
+          document.getElementById("r1-mistakes").innerHTML = html;
+        }
+
+        r1Submit.addEventListener("click", function () {
+          if (r1.selected.length !== 4) return;
+          var gis = r1.selected.map(function (w) { return wordToGroup[w]; });
+          var first = gis[0];
+          var allSame = gis.every(function (g) { return g === first; });
+          if (allSame && !r1.solved[first]) {
+            r1.solved[first] = true;
+            var g = GROUPS[first];
+            var row = document.createElement("div");
+            row.className = "solved-row " + g.color;
+            row.innerHTML = '<div class="gname"></div><div class="gwords"></div>';
+            row.querySelector(".gname").textContent = g.name;
+            row.querySelector(".gwords").textContent = g.words.join(", ");
+            solvedBox.appendChild(row);
+            r1.selected = [];
+            var remaining = unsolvedWords();
+            renderTiles(shuffleArr(remaining.slice()));
+            var solvedCount = Object.keys(r1.solved).length;
+            if (solvedCount === 4) {
+              r1.over = true;
+              r1Feedback.textContent = "All four groups found — the door swings open.";
+              r1Feedback.className = "feedback good";
+              setFragment(1, "2");
+              completeRoom("room1", "r1-reveal");
+            } else {
+              r1Feedback.textContent = "That\u2019s a group! " + solvedCount + " of 4 found.";
+              r1Feedback.className = "feedback good";
+            }
+          } else {
+            var counts = {};
+            gis.forEach(function (g) { counts[g] = (counts[g] || 0) + 1; });
+            var max = Math.max.apply(null, Object.values(counts));
+            r1.mistakes++;
+            renderMistakes();
+            tileGrid.classList.remove("shake"); void tileGrid.offsetWidth; tileGrid.classList.add("shake");
+            if (max === 3) {
+              r1Feedback.textContent = "One away! Three of those belong together.";
+            } else {
+              r1Feedback.textContent = "Not a group — the tiles wobble and stay put.";
+            }
+            r1Feedback.className = "feedback bad";
+            if (r1.mistakes >= 4) {
+              var box = document.getElementById("r1-hints");
+              if (!box.classList.contains("open")) document.getElementById("r1-hint-btn").click();
+            }
+          }
+        });
+
+        document.getElementById("r1-shuffle").addEventListener("click", function () {
+          renderTiles(shuffleArr(unsolvedWords().slice()));
+        });
+        document.getElementById("r1-clear").addEventListener("click", function () {
+          r1.selected = [];
+          renderTiles(tileGrid._order || unsolvedWords());
+        });
+
+        makeHints("r1-hint-btn", "r1-hints", [
+          "Each group of four shares one theme. Start with the tiles that feel most obviously connected.",
+          "One group is four words that can all come right before the word \u201CDAY\u201D.",
+          "Try this one: PARTY THINGS — Cake, Candle, Balloon, Confetti."
+        ]);
+
+        renderTiles(shuffleArr(unsolvedWords().slice()));
+        renderMistakes();
+
+        /* ================= ROOM 2: letter sudoku ================= */
+        var SOLUTION = [
+          ["K","B","A","Y","E","R"],
+          ["Y","E","R","K","B","A"],
+          ["B","A","K","E","R","Y"],
+          ["E","R","Y","B","A","K"],
+          ["A","K","B","R","Y","E"],
+          ["R","Y","E","A","K","B"]
+        ];
+        var GIVENS = {
+          "0,0":1,"0,3":1,"0,5":1,
+          "1,0":1,"1,1":1,"1,4":1,
+          "2,0":1,"2,2":1,"2,4":1,
+          "3,1":1,"3,3":1,"3,5":1,
+          "4,0":1,"4,2":1,"4,3":1,"4,5":1,
+          "5,1":1,"5,4":1,"5,5":1
+        };
+        var LETTERS = ["A","B","E","K","R","Y"];
+        var r2 = {grid: [], sel: null, over: false};
+        var sudokuGrid = document.getElementById("sudoku-grid");
+        var r2Feedback = document.getElementById("r2-feedback");
+
+        for (var r = 0; r < 6; r++) {
+          r2.grid.push([]);
+          for (var c = 0; c < 6; c++) {
+            r2.grid[r].push(GIVENS[r + "," + c] ? SOLUTION[r][c] : "");
+          }
+        }
+
+        function renderSudoku() {
+          sudokuGrid.innerHTML = "";
+          for (var r = 0; r < 6; r++) {
+            for (var c = 0; c < 6; c++) {
+              (function (r, c) {
+                var b = document.createElement("button");
+                var given = !!GIVENS[r + "," + c];
+                b.className = "cell" + (given ? " given" : "") + (r === 2 ? " gold" : "")
+                  + (c === 2 ? " br" : "") + (r === 1 || r === 3 ? " bb" : "")
+                  + (r2.sel && r2.sel[0] === r && r2.sel[1] === c ? " sel" : "");
+                b.textContent = r2.grid[r][c];
+                b.setAttribute("role", "gridcell");
+                b.setAttribute("aria-label", "Row " + (r + 1) + ", column " + (c + 1) + (given ? ", given letter " : ", ") + (r2.grid[r][c] || "empty"));
+                if (!given && !r2.over) {
+                  b.addEventListener("click", function () { r2.sel = [r, c]; renderSudoku(); });
+                }
+                sudokuGrid.appendChild(b);
+              })(r, c);
+            }
+          }
+        }
+
+        var palette = document.getElementById("sudoku-palette");
+        LETTERS.forEach(function (L) {
+          var b = document.createElement("button");
+          b.className = "pal-btn";
+          b.textContent = L;
+          b.addEventListener("click", function () {
+            if (!r2.sel || r2.over) { r2Feedback.textContent = "Tap an empty cell first, then a letter."; r2Feedback.className = "feedback bad"; return; }
+            r2.grid[r2.sel[0]][r2.sel[1]] = L;
+            r2Feedback.textContent = ""; r2Feedback.className = "feedback";
+            renderSudoku();
+          });
+          palette.appendChild(b);
+        });
+        var erase = document.createElement("button");
+        erase.className = "pal-btn erase";
+        erase.textContent = "Erase";
+        erase.addEventListener("click", function () {
+          if (!r2.sel || r2.over) return;
+          r2.grid[r2.sel[0]][r2.sel[1]] = "";
+          renderSudoku();
+        });
+        palette.appendChild(erase);
+
+        document.getElementById("r2-check").addEventListener("click", function () {
+          if (r2.over) return;
+          var empty = 0, wrong = [];
+          for (var r = 0; r < 6; r++) for (var c = 0; c < 6; c++) {
+            if (!r2.grid[r][c]) empty++;
+            else if (r2.grid[r][c] !== SOLUTION[r][c]) wrong.push(r + "," + c);
+          }
+          var cells = sudokuGrid.querySelectorAll(".cell");
+          cells.forEach(function (cell, i) {
+            var rr = Math.floor(i / 6), cc = i % 6;
+            cell.classList.toggle("wrong", wrong.indexOf(rr + "," + cc) >= 0);
+          });
+          if (empty === 0 && wrong.length === 0) {
+            r2.over = true;
+            r2Feedback.textContent = "Solved! The gold row reads BAKERY.";
+            r2Feedback.className = "feedback good";
+            setFragment(2, "8");
+            completeRoom("room2", "r2-reveal");
+          } else if (wrong.length > 0) {
+            r2Feedback.textContent = wrong.length + (wrong.length === 1 ? " letter is" : " letters are") + " in the wrong place — they\u2019re glowing red.";
+            r2Feedback.className = "feedback bad";
+          } else {
+            r2Feedback.textContent = "Everything placed so far is right — " + empty + (empty === 1 ? " cell" : " cells") + " to go.";
+            r2Feedback.className = "feedback good";
+          }
+        });
+
+        document.getElementById("r2-clear").addEventListener("click", function () {
+          if (r2.over) return;
+          for (var r = 0; r < 6; r++) for (var c = 0; c < 6; c++) {
+            if (!GIVENS[r + "," + c]) r2.grid[r][c] = "";
+          }
+          r2.sel = null;
+          r2Feedback.textContent = "";
+          renderSudoku();
+        });
+
+        makeHints("r2-hint-btn", "r2-hints", [
+          "Start with rows or boxes that already have four letters — only two can be missing.",
+          "The gold row is the third row down, and it spells a six-letter word about where cakes come from.",
+          "The gold row spells BAKERY: B, A, K, E, R, Y."
+        ]);
+
+        renderSudoku();
+
+        /* ================= ROOM 3: sequence ================= */
+        var MOMENTS = [
+          {title: "A first hello", sub: "Nervous. Short. Somehow enough."},
+          {title: "Coffee gone cold, still talking", sub: "The cup never stood a chance."},
+          {title: "A rainy walk, one umbrella", sub: "Two wet shoulders, zero regrets."},
+          {title: "The first trip together", sub: "Wrong turns included at no extra cost."},
+          {title: "Moving day & too many boxes", sub: "Everything labelled. Nothing findable."},
+          {title: "Tonight — birthday cake", sub: "The final tile. Obviously."}
+        ];
+        var r3 = {next: 0, over: false};
+        var seqGrid = document.getElementById("seq-grid");
+        var r3Feedback = document.getElementById("r3-feedback");
+        var displayOrder = shuffleArr([0, 1, 2, 3, 4, 5].slice());
+
+        function renderSeq() {
+          seqGrid.innerHTML = "";
+          displayOrder.forEach(function (mi) {
+            var placed = mi < r3.next;
+            var b = document.createElement("button");
+            b.className = "seq-tile" + (placed ? " placed" : "");
+            b.innerHTML = "";
+            var t = document.createElement("span"); t.textContent = MOMENTS[mi].title;
+            var s = document.createElement("small"); s.textContent = MOMENTS[mi].sub;
+            b.appendChild(t); b.appendChild(s);
+            if (placed) {
+              var badge = document.createElement("span");
+              badge.className = "seq-badge";
+              badge.textContent = mi + 1;
+              b.appendChild(badge);
+            }
+            b.addEventListener("click", function () {
+              if (r3.over || mi < r3.next) return;
+              if (mi === r3.next) {
+                r3.next++;
+                r3Feedback.textContent = "";
+                r3Feedback.className = "feedback";
+                if (r3.next === MOMENTS.length) {
+                  r3.over = true;
+                  r3Feedback.textContent = "That\u2019s the whole story — in order. The door clicks open.";
+                  r3Feedback.className = "feedback good";
+                  setFragment(3, "1");
+                  completeRoom("room3", "r3-reveal");
+                }
+                renderSeq();
+              } else {
+                b.classList.remove("shake"); void b.offsetWidth; b.classList.add("shake");
+                r3Feedback.textContent = "Not yet — that moment comes later in the story.";
+                r3Feedback.className = "feedback bad";
+              }
+            });
+            seqGrid.appendChild(b);
+          });
+        }
+        document.getElementById("r3-reset").addEventListener("click", function () {
+          if (r3.over) return;
+          r3.next = 0;
+          r3Feedback.textContent = "";
+          renderSeq();
+        });
+        makeHints("r3-hint-btn", "r3-hints", [
+          "It\u2019s a chronology: how a story like this usually begins, and how it ends (cake).",
+          "The first hello comes first — and the cold coffee is what happened right after.",
+          "Full order: hello → coffee → rainy walk → first trip → moving day → tonight."
+        ]);
+        renderSeq();
+
+        /* ================= ROOM 4: the lock ================= */
+        var CODE = ["2", "8", "1", "4"];
+        var wheels = [0, 0, 0, 0];
+        var lockBody = document.getElementById("lock-body");
+        var r4Feedback = document.getElementById("r4-feedback");
+
+        function renderLock() {
+          lockBody.innerHTML = "";
+          wheels.forEach(function (d, i) {
+            var w = document.createElement("div");
+            w.className = "wheel";
+            var up = document.createElement("button");
+            up.textContent = "▲"; up.setAttribute("aria-label", "Digit " + (i + 1) + " up");
+            up.addEventListener("click", function () { wheels[i] = (wheels[i] + 1) % 10; renderLock(); });
+            var dig = document.createElement("div");
+            dig.className = "digit"; dig.textContent = d;
+            var down = document.createElement("button");
+            down.textContent = "▼"; down.setAttribute("aria-label", "Digit " + (i + 1) + " down");
+            down.addEventListener("click", function () { wheels[i] = (wheels[i] + 9) % 10; renderLock(); });
+            w.appendChild(up); w.appendChild(dig); w.appendChild(down);
+            lockBody.appendChild(w);
+          });
+        }
+        renderLock();
+
+        document.getElementById("r4-try").addEventListener("click", function () {
+          var attempt = wheels.join("");
+          if (attempt === CODE.join("")) {
+            setFragment(4, "4");
+            completeRoom("room4", null);
+            r4Feedback.textContent = "Click. Click. Click. CLICK. It\u2019s open.";
+            r4Feedback.className = "feedback good";
+            launchConfetti();
+            setTimeout(function () { show("reveal"); }, 900);
+          } else {
+            lockBody.classList.remove("shake"); void lockBody.offsetWidth; lockBody.classList.add("shake");
+            r4Feedback.textContent = "The lock rattles and stays shut. Not that code — check your clues below.";
+            r4Feedback.className = "feedback bad";
+          }
+        });
+        makeHints("r4-hint-btn", "r4-hints", [
+          "Three digits are in the clue list below — they go in room order: 1, 2, 3.",
+          "The last digit is the number of groups in Room 1. You found all of them: there were four.",
+          "Full code: 2, 8, 1, 4."
+        ]);
+
+        /* ================= Reveal ================= */
+        function launchConfetti() {
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var colors = ["#c98f35", "#14655f", "#cf4f36", "#ba81c5", "#a0c35a", "#f9df6d"];
+          for (var i = 0; i < 60; i++) {
+            var p = document.createElement("div");
+            p.className = "confetti-piece";
+            var size = 6 + Math.random() * 7;
+            p.style.left = Math.random() * 100 + "vw";
+            p.style.width = size + "px";
+            p.style.height = size * (0.4 + Math.random() * 0.8) + "px";
+            p.style.background = colors[i % colors.length];
+            p.style.animationDuration = 2.2 + Math.random() * 2 + "s";
+            p.style.animationDelay = Math.random() * 0.6 + "s";
+            document.body.appendChild(p);
+            (function (el) { setTimeout(function () { el.remove(); }, 5500); })(p);
+          }
+        }
+
+        document.getElementById("play-again").addEventListener("click", function () {
+          window.location.reload();
+        });
+
+        refreshDoors();
+      })();
+    </script>
+  </body>
+</html>
