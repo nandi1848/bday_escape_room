@@ -5,49 +5,49 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>Birthday Escape Room — Prototype</title>
+    <title>The Queen&rsquo;s Birthday Escape Room</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Caveat:wght@600;700&display=swap" rel="stylesheet" />
     <style>
       :root {
-        --bg: #fff7fa;
-        --bg-deep: #ffd6e7;
-        --panel: #ffffff;
-        --panel-2: #fdeef4;
-        --ink: #40192c;
-        --ink-soft: #85586e;
-        --line: #f1c6d8;
-        --brass: #e64980;
-        --brass-bright: #f06595;
-        --teal: #c2255c;
-        --teal-deep: #a4133c;
+        --bg: #efe3cb;
+        --bg-deep: #e2cb9c;
+        --panel: #f7ead7;
+        --panel-2: #efdfbe;
+        --ink: #3a2233;
+        --ink-soft: #7c5a48;
+        --line: #d8bf8f;
+        --brass: #c9a227;
+        --brass-bright: #e0b93f;
+        --teal: #6d1f3c;
+        --teal-deep: #521730;
         --coral: #cf4f36;
-        --gold-row: #ffc9db;
-        --shadow: 0 10px 30px rgba(164, 19, 60, .13);
-        --tile: #fde3ee;
-        --tile-ink: #40192c;
+        --gold-row: #ecd28a;
+        --shadow: 0 10px 30px rgba(82, 23, 48, .18);
+        --tile: #f1e2bd;
+        --tile-ink: #3a2233;
         --good: #2e7d46;
         --bad: #c0392b;
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #200a16;
-          --bg-deep: #150510;
-          --panel: #2e1222;
-          --panel-2: #3b1a2d;
-          --ink: #fce9f2;
-          --ink-soft: #dda3bd;
-          --line: #5f2c46;
-          --brass: #f783ac;
-          --brass-bright: #faa2c1;
-          --teal: #e64980;
-          --teal-deep: #c2255c;
+          --bg: #1e1220;
+          --bg-deep: #130a18;
+          --panel: #2e1c28;
+          --panel-2: #3c2733;
+          --ink: #f3e6cf;
+          --ink-soft: #cdb091;
+          --line: #6e573a;
+          --brass: #d9b23c;
+          --brass-bright: #ecc95e;
+          --teal: #a83d63;
+          --teal-deep: #84304c;
           --coral: #e0705a;
-          --gold-row: #7c2d4e;
+          --gold-row: #8a6d2f;
           --shadow: 0 10px 30px rgba(0, 0, 0, .45);
-          --tile: #421f33;
-          --tile-ink: #fce9f2;
+          --tile: #3d2c30;
+          --tile-ink: #f3e6cf;
           --good: #6fce8b;
           --bad: #ff8a7a;
         }
@@ -143,7 +143,7 @@
         transition: transform .12s, background .2s, box-shadow .2s;
       }
       .btn:active { transform: scale(.97); }
-      .btn-primary { background: var(--teal); color: #fff; box-shadow: 0 6px 16px rgba(164, 19, 60, .25); }
+      .btn-primary { background: var(--teal); color: #fff; box-shadow: 0 6px 16px rgba(82, 23, 48, .30); }
       .btn-primary:hover { background: var(--teal-deep); }
       .btn-brass { background: var(--brass); color: #fff; }
       .btn-brass:hover { background: var(--brass-bright); }
@@ -184,13 +184,13 @@
       /* ---------- Room 1: grouping ---------- */
       .solved-groups { display: grid; gap: 8px; margin-bottom: 10px; }
       .solved-row {
-        border-radius: 10px; padding: 12px 14px; text-align: center; color: #40192c;
+        border-radius: 10px; padding: 12px 14px; text-align: center; color: #3a2233;
         animation: screenIn .45s ease both;
       }
       .solved-row .gname { font-weight: 800; letter-spacing: .05em; font-size: .92rem; }
       .solved-row .gwords { font-size: .95rem; margin-top: 2px; }
-      .g-yellow { background: #ffe0ec; } .g-green { background: #ffb3cd; }
-      .g-blue { background: #ff8fab; } .g-plum { background: #c2255c; color: #ffffff; }
+      .g-yellow { background: #f3dfae; } .g-green { background: #e9d193; }
+      .g-blue { background: #dbba6b; } .g-plum { background: #6d1f3c; color: #ffffff; }
       .tile-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
       .tile {
         border: 0; border-radius: 10px; background: var(--tile); color: var(--tile-ink);
@@ -199,8 +199,8 @@
         transition: background .15s, color .15s, transform .12s; word-break: break-word;
       }
       .tile:active { transform: scale(.96); }
-      .tile.selected { background: #a4133c; color: #ffffff; }
-      @media (prefers-color-scheme: dark) { .tile.selected { background: #e64980; color: #ffffff; } }
+      .tile.selected { background: #521730; color: #ffffff; }
+      @media (prefers-color-scheme: dark) { .tile.selected { background: #a83d63; color: #ffffff; } }
       .mistakes { color: var(--ink-soft); font-size: .92rem; margin-top: 10px; }
       .mistakes .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--line); margin-right: 4px; vertical-align: middle; }
       .mistakes .dot.lost { background: var(--coral); }
@@ -262,7 +262,7 @@
       }
       .wheel button:active { background: rgba(255,255,255,.5); }
       .wheel .digit {
-        width: 56px; height: 68px; display: grid; place-items: center; background: #ffffff; color: #40192c;
+        width: 56px; height: 68px; display: grid; place-items: center; background: #ffffff; color: #3a2233;
         font-family: "DM Serif Display", serif; font-size: 2.4rem; border-radius: 8px;
         box-shadow: inset 0 3px 8px rgba(0,0,0,.22);
       }
@@ -290,14 +290,33 @@
       /* ---------- Room 5: simon candles ---------- */
       .simon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-width: 330px; margin: 6px auto 4px; }
       .simon-pad {
-        height: 96px; border-radius: 16px; border: 2px solid rgba(164, 19, 60, .25);
+        height: 96px; border-radius: 16px; border: 2px solid rgba(82, 23, 48, .30);
         transition: filter .12s, transform .12s, box-shadow .12s;
       }
-      .simon-pad[data-pad="0"] { background: #ffd6e7; }
-      .simon-pad[data-pad="1"] { background: #ffa8c5; }
-      .simon-pad[data-pad="2"] { background: #f06595; }
-      .simon-pad[data-pad="3"] { background: #c2255c; }
+      .simon-pad[data-pad="0"] { background: #f2d98c; }
+      .simon-pad[data-pad="1"] { background: #dfae4a; }
+      .simon-pad[data-pad="2"] { background: #b0526b; }
+      .simon-pad[data-pad="3"] { background: #521730; }
       .simon-pad.lit { filter: brightness(1.45) saturate(1.2); transform: scale(1.04); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brass-bright) 45%, transparent); }
+
+      /* ---------- Ornaments & gift calendar ---------- */
+      .ornament { text-align: center; color: var(--brass); letter-spacing: .5em; margin: 14px 0 4px; font-size: 1rem; }
+      .gift-card { text-align: center; }
+      .gift-card .kicker { margin-top: 0; }
+      .cal-month { margin: 16px 0 4px; }
+      .cal-title { font-family: "DM Serif Display", serif; font-weight: 400; font-size: 1.3rem; margin: 0 0 8px; color: var(--ink); }
+      .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; max-width: 350px; margin: 0 auto; }
+      .cal-dow { font-size: .66rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-soft); padding: 4px 0; }
+      .cal-day {
+        border: 1.5px solid var(--line); background: var(--panel-2); color: var(--ink);
+        border-radius: 8px; min-height: 2.6rem; font-weight: 600; padding: 4px 0;
+      }
+      .cal-day:disabled { opacity: .28; cursor: not-allowed; }
+      .cal-day.selected { background: var(--teal); border-color: var(--teal-deep); color: #ffffff; }
+      .cal-blank { min-height: 2.6rem; }
+      .gift-chosen { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0 4px; min-height: 1.8rem; }
+      .gift-chip { background: color-mix(in srgb, var(--brass) 16%, var(--panel)); border: 1px solid var(--brass); border-radius: 999px; padding: 5px 12px; font-size: .9rem; font-weight: 600; }
+      .gift-none { color: var(--ink-soft); font-size: .92rem; }
 
       /* ---------- Reveal ---------- */
       .reveal-hero { text-align: center; padding-top: 34px; }
@@ -316,12 +335,12 @@
       <div class="topbar">
         <div class="topbar-inner">
           <nav class="doors" aria-label="Rooms">
-            <button class="door-btn" id="door-1" data-goto="room1" disabled><span class="door-icon"></span>Room 1</button>
-            <button class="door-btn" id="door-2" data-goto="room2" disabled><span class="door-icon"></span>Room 2</button>
-            <button class="door-btn" id="door-3" data-goto="room3" disabled><span class="door-icon"></span>Room 3</button>
-            <button class="door-btn" id="door-4" data-goto="room4" disabled><span class="door-icon"></span>Room 4</button>
-            <button class="door-btn" id="door-5" data-goto="room5" disabled><span class="door-icon"></span>Room 5</button>
-            <button class="door-btn" id="door-6" data-goto="room6" disabled><span class="door-icon"></span>Lock</button>
+            <button class="door-btn" id="door-1" data-goto="room1" disabled><span class="door-icon"></span>Banquet</button>
+            <button class="door-btn" id="door-2" data-goto="room2" disabled><span class="door-icon"></span>Scribe</button>
+            <button class="door-btn" id="door-3" data-goto="room3" disabled><span class="door-icon"></span>Chronicle</button>
+            <button class="door-btn" id="door-4" data-goto="room4" disabled><span class="door-icon"></span>Forge</button>
+            <button class="door-btn" id="door-5" data-goto="room5" disabled><span class="door-icon"></span>Chapel</button>
+            <button class="door-btn" id="door-6" data-goto="room6" disabled><span class="door-icon"></span>Gate</button>
           </nav>
           <div class="fragments" aria-label="Code fragments found">
             <div class="label">Final code</div>
@@ -337,26 +356,27 @@
 
       <!-- ============ INTRO ============ -->
       <section class="screen active" id="screen-intro">
-        <p class="kicker">A birthday escape room</p>
-        <h1>You&rsquo;re locked in.<br />Sorry. (Not sorry.)</h1>
-        <p class="story">Somewhere behind the last door in this little house is your birthday surprise. It is guarded by six doors, five puzzles, and one extremely smug combination lock. Four of the rooms each hide a digit of the final code &mdash; and the fifth puzzle room holds a brass key that the lock insists on before it will turn at all.</p>
+        <p class="kicker">A royal birthday escape room</p>
+        <h1>Your Majesty is locked in.<br />Sorry. (Not sorry.)</h1>
+        <p class="story">Somewhere beyond the last gate of this little castle waits your birthday surprise, Queen. It is guarded by six doors, five puzzles, and one extremely smug combination lock. Four of the chambers each hide a digit of the final code &mdash; and the fifth holds a brass key that the lock insists on before it will turn at all.</p>
         <div class="note">
-          Happy birthday. I built you a tiny prison of puzzles. Escape it, and the real gift is yours.
-          <span class="sig">&mdash; your captor</span>
+          Happy birthday, Queen. I built you a tiny castle of puzzles. Escape it, and the real gift is yours.
+          <span class="sig">&mdash; your humble captor</span>
         </div>
+        <div class="ornament" aria-hidden="true">✦ ✦ ✦</div>
         <ul class="rules">
           <li><span class="n">1</span><p><strong>No timer, no failing.</strong> Take as long as you like &mdash; wrong guesses just wobble, they never punish.</p></li>
           <li><span class="n">2</span><p><strong>Hints live in every room.</strong> Stuck is not part of the gift. Tap &ldquo;Need a hint?&rdquo; whenever.</p></li>
           <li><span class="n">3</span><p><strong>Watch the code bar up top.</strong> Four rooms each fill in one digit of the code &mdash; and the last puzzle room guards the brass key, because the lock wants the code <em>and</em> the key.</p></li>
         </ul>
         <div class="btn-row">
-          <button class="btn btn-primary" id="start-btn">Start with Room 1</button>
+          <button class="btn btn-primary" id="start-btn">Begin at the Royal Banquet</button>
         </div>
       </section>
 
       <!-- ============ ROOM 1: GROUPING ============ -->
       <section class="screen" id="screen-room1">
-        <p class="kicker">Room 1 of 6 &middot; The Party Room</p>
+        <p class="kicker">Room 1 of 6 &middot; The Royal Banquet</p>
         <h2>Four groups of four</h2>
         <p class="lede">Sixteen tiles, four hidden groups of four that belong together. Select four tiles and hit Submit. Find all four groups to escape.</p>
         <div class="card">
@@ -373,15 +393,15 @@
           <div class="hint-box" id="r1-hints"></div>
           <div class="fragment-reveal" id="r1-reveal">
             <div class="big-digit">2</div>
-            <p>A brass plate behind the door reads <strong>2</strong> &mdash; the <strong>first digit</strong> of the final code.</p>
-            <button class="btn btn-brass" data-goto="room2">On to Room 2</button>
+            <p>A golden plaque behind the door reads <strong>2</strong> &mdash; the <strong>first digit</strong> of the final code.</p>
+            <button class="btn btn-brass" data-goto="room2">On to the Scribe&rsquo;s Riddle</button>
           </div>
         </div>
       </section>
 
       <!-- ============ ROOM 2: LETTER SUDOKU ============ -->
       <section class="screen" id="screen-room2">
-        <p class="kicker">Room 2 of 6 &middot; The Quiet Room</p>
+        <p class="kicker">Room 2 of 6 &middot; The Scribe&rsquo;s Riddle</p>
         <h2>A sudoku, but letters</h2>
         <p class="lede">Fill the grid so every row, column and 2&times;3 box holds the letters <strong>A, B, E, K, R, Y</strong> exactly once. Tap a cell, then tap a letter. The gold row spells a word when you&rsquo;re done.</p>
         <div class="card">
@@ -399,14 +419,14 @@
           <div class="fragment-reveal" id="r2-reveal">
             <div class="big-digit">8</div>
             <p>The solved gold row spells <strong>BAKERY</strong> &mdash; and carved under the grid: <strong>8</strong>, the <strong>second digit</strong>.</p>
-            <button class="btn btn-brass" data-goto="room3">On to Room 3</button>
+            <button class="btn btn-brass" data-goto="room3">On to the Royal Chronicle</button>
           </div>
         </div>
       </section>
 
       <!-- ============ ROOM 3: SEQUENCE ============ -->
       <section class="screen" id="screen-room3">
-        <p class="kicker">Room 3 of 6 &middot; The Memory Room</p>
+        <p class="kicker">Room 3 of 6 &middot; The Royal Chronicle</p>
         <h2>Put the story in order</h2>
         <p class="lede">Six moments, all shuffled. Tap them in the order they happened &mdash; from the very first one to tonight. Correct tiles lock in with a number.</p>
         <div class="card">
@@ -419,17 +439,17 @@
           <div class="hint-box" id="r3-hints"></div>
           <div class="fragment-reveal" id="r3-reveal">
             <div class="big-digit">1</div>
-            <p>The last tile flips over: <strong>1</strong> &mdash; the <strong>third digit</strong>. One digit left &mdash; it&rsquo;s hiding in the workshop next door.</p>
-            <button class="btn btn-brass" data-goto="room4">On to Room 4</button>
+            <p>The last tile flips over: <strong>1</strong> &mdash; the <strong>third digit</strong>. One digit left &mdash; it&rsquo;s hiding in the forge next door.</p>
+            <button class="btn btn-brass" data-goto="room4">On to the Word Forge</button>
           </div>
         </div>
       </section>
 
       <!-- ============ ROOM 4: UNSCRAMBLE ============ -->
       <section class="screen" id="screen-room4">
-        <p class="kicker">Room 4 of 6 &middot; The Word Workshop</p>
+        <p class="kicker">Room 4 of 6 &middot; The Word Forge</p>
         <h2>Unscramble the words</h2>
-        <p class="lede">Three words got scrambled on the workbench. Tap the letter tiles to build each word &mdash; get it right and the next one tumbles out.</p>
+        <p class="lede">Three words got scrambled on the forge bench. Tap the letter tiles to build each word &mdash; get it right and the next one tumbles out.</p>
         <div class="card">
           <p class="r4-progress" id="r4-progress">Word 1 of 3</p>
           <div class="r4-answer" id="r4-answer" aria-live="polite"></div>
@@ -442,15 +462,15 @@
           <div class="hint-box" id="r4-hints"></div>
           <div class="fragment-reveal" id="r4-reveal">
             <div class="big-digit">4</div>
-            <p>The last word was <strong>FOUR</strong> &mdash; and, fittingly, etched under the workbench: <strong>4</strong>, the <strong>fourth digit</strong> of the final code.</p>
-            <button class="btn btn-brass" data-goto="room5">On to Room 5</button>
+            <p>The last word was <strong>FOUR</strong> &mdash; and, fittingly, etched under the forge bench: <strong>4</strong>, the <strong>fourth digit</strong> of the final code.</p>
+            <button class="btn btn-brass" data-goto="room5">On to the Chapel Candles</button>
           </div>
         </div>
       </section>
 
       <!-- ============ ROOM 5: SIMON CANDLES ============ -->
       <section class="screen" id="screen-room5">
-        <p class="kicker">Room 5 of 6 &middot; The Candle Room</p>
+        <p class="kicker">Room 5 of 6 &middot; The Chapel Candles</p>
         <h2>Follow the candles</h2>
         <p class="lede">Four candles, one pattern. Press start, watch them flicker in order, then tap the same pattern back. No digit hides in this room &mdash; something heavier does.</p>
         <div class="card">
@@ -468,17 +488,17 @@
           <div class="hint-box" id="r5-hints"></div>
           <div class="fragment-reveal" id="r5-reveal">
             <div class="big-digit">🔑</div>
-            <p>Tucked behind the last candle: a heavy <strong>brass key</strong>. The lock at the end of the hall will want this <em>and</em> the code.</p>
-            <button class="btn btn-brass" data-goto="room6">Face the final lock</button>
+            <p>Tucked behind the last candle: a heavy <strong>brass key</strong>. The Castle Gate will want this <em>and</em> the code.</p>
+            <button class="btn btn-brass" data-goto="room6">Face the Castle Gate</button>
           </div>
         </div>
       </section>
 
       <!-- ============ ROOM 6: THE LOCK ============ -->
       <section class="screen" id="screen-room6">
-        <p class="kicker">Room 6 of 6 &middot; The Last Door</p>
+        <p class="kicker">Room 6 of 6 &middot; The Castle Gate</p>
         <h2>The combination lock</h2>
-        <p class="lede">Four wheels, four digits you&rsquo;ve earned — and one brass key. Set the code, and make sure you&rsquo;re carrying the key from the Candle Room.</p>
+        <p class="lede">Four wheels, four digits you&rsquo;ve earned — and one brass key. Set the code, and make sure you&rsquo;re carrying the key from the Chapel Candles.</p>
         <div class="card">
           <div class="lock-body" id="lock-body"></div>
           <p class="feedback" id="r6-feedback" aria-live="polite" style="text-align:center"></p>
@@ -489,11 +509,11 @@
           <div class="hint-box" id="r6-hints"></div>
           <h3 style="margin:22px 0 8px">What you&rsquo;ve found</h3>
           <ul class="clue-list">
-            <li>Room 1 (the groups) gave the first digit: <b id="clue-1">&mdash;</b></li>
-            <li>Room 2 (the sudoku) gave the second digit: <b id="clue-2">&mdash;</b></li>
-            <li>Room 3 (the story) gave the third digit: <b id="clue-3">&mdash;</b></li>
-            <li>Room 4 (the word workshop) gave the fourth digit: <b id="clue-4">&mdash;</b></li>
-            <li>The brass key from Room 5 (the candles): <b id="clue-key">not yet</b></li>
+            <li>The Royal Banquet (the groups) gave the first digit: <b id="clue-1">&mdash;</b></li>
+            <li>The Scribe&rsquo;s Riddle (the sudoku) gave the second digit: <b id="clue-2">&mdash;</b></li>
+            <li>The Royal Chronicle (the story) gave the third digit: <b id="clue-3">&mdash;</b></li>
+            <li>The Word Forge (the unscramble) gave the fourth digit: <b id="clue-4">&mdash;</b></li>
+            <li>The brass key from the Chapel Candles: <b id="clue-key">not yet</b></li>
           </ul>
         </div>
       </section>
@@ -501,14 +521,30 @@
       <!-- ============ REVEAL ============ -->
       <section class="screen" id="screen-reveal">
         <div class="reveal-hero">
-          <div class="cake" aria-hidden="true">🎂</div>
-          <p class="kicker">You escaped</p>
-          <h1>Happy Birthday!</h1>
-          <p class="story" style="margin: 0 auto;">Six doors, five puzzles, one lock &mdash; and you walked through all of them. The code was <strong>2814</strong>: the 28th is your day, and the rest is just us counting reasons.</p>
+          <div class="cake" aria-hidden="true">👑</div>
+          <p class="kicker">The Queen has escaped</p>
+          <h1>Happy Birthday, Queen!</h1>
+          <p class="story" style="margin: 0 auto;">Six doors, five puzzles, one castle gate &mdash; and Your Majesty walked through all of them. The code was <strong>2814</strong>: the 28th is your day, and the rest is just us counting reasons.</p>
         </div>
-        <div class="note">
-          One more thing: that code isn&rsquo;t only for this game. Find the box with the real padlock on it &mdash; and try 2814.
-          <span class="sig">&mdash; happy birthday</span>
+        <div class="card gift-card" id="gift-section">
+          <div id="gift-main">
+            <p class="kicker">A gift fit for a Queen</p>
+            <h2>Your Gift, Queen</h2>
+            <p>For your next adventure: a <strong>real escape room</strong>, together. Pick one day that suits Your Majesty &mdash; or several, if you want options &mdash; then send them over, and your loyal puzzle-master will book it.</p>
+            <div id="gift-cal" aria-label="Calendar: choose your escape room days"></div>
+            <p style="margin-bottom:0"><strong>Your chosen days</strong></p>
+            <div class="gift-chosen" id="gift-chosen"></div>
+            <p class="feedback" id="gift-feedback" aria-live="polite"></p>
+            <div class="btn-row" style="justify-content:center">
+              <button class="btn btn-primary" id="gift-send" disabled>Send my dates</button>
+            </div>
+            <p id="gift-fallback" hidden>The royal courier stumbled and the message never left the castle. No matter &mdash; <a id="gift-mailto" href="mailto:nandorpap25@gmail.com">tap here to email your dates instead</a>.</p>
+          </div>
+          <div id="gift-success" hidden>
+            <div style="font-size:2.6rem" aria-hidden="true">👑</div>
+            <h2>Consider it decreed!</h2>
+            <p>Your dates have been sent, Queen: <strong id="gift-success-dates"></strong>. Your loyal puzzle-master will book the escape room &mdash; all Your Majesty has to do is show up and be brilliant.</p>
+          </div>
         </div>
         <div class="card" style="text-align:center">
           <p style="margin-top:0">Want to run it again, or show someone how it&rsquo;s done?</p>
@@ -679,7 +715,7 @@
             var solvedCount = Object.keys(r1.solved).length;
             if (solvedCount === 4) {
               r1.over = true;
-              r1Feedback.textContent = "All four groups found — the door swings open.";
+              r1Feedback.textContent = "All four groups found — the banquet doors swing open for you, Queen.";
               r1Feedback.className = "feedback good";
               setFragment(1, "2");
               completeRoom("room1", "r1-reveal");
@@ -812,7 +848,7 @@
           });
           if (empty === 0 && wrong.length === 0) {
             r2.over = true;
-            r2Feedback.textContent = "Solved! The gold row reads BAKERY.";
+            r2Feedback.textContent = "Solved! The gold row reads BAKERY. Beautifully done, Queen.";
             r2Feedback.className = "feedback good";
             setFragment(2, "8");
             completeRoom("room2", "r2-reveal");
@@ -881,7 +917,7 @@
                 r3Feedback.className = "feedback";
                 if (r3.next === MOMENTS.length) {
                   r3.over = true;
-                  r3Feedback.textContent = "That\u2019s the whole story — in order. The door clicks open.";
+                  r3Feedback.textContent = "That\u2019s the whole chronicle — in order. The door clicks open, Queen.";
                   r3Feedback.className = "feedback good";
                   setFragment(3, "1");
                   completeRoom("room3", "r3-reveal");
@@ -956,7 +992,7 @@
             if (r4.word === UNSCRAMBLE_WORDS.length - 1) {
               r4.over = true;
               renderR4();
-              r4Feedback.textContent = "CAKE, PARTY, FOUR — all three unscrambled. The workbench drawer pops open.";
+              r4Feedback.textContent = "CAKE, PARTY, FOUR — all three unscrambled. The forge drawer pops open, Queen.";
               r4Feedback.className = "feedback good";
               setFragment(4, "4");
               completeRoom("room4", "r4-reveal");
@@ -1042,7 +1078,7 @@
                 state.key = true;
                 var clueKey = document.getElementById("clue-key");
                 if (clueKey) clueKey.textContent = "✔ found";
-                r5Status.textContent = "The whole pattern, perfectly repeated. Something heavy clinks behind the candles.";
+                r5Status.textContent = "The whole pattern, perfectly repeated, Queen. Something heavy clinks behind the candles.";
                 r5Status.className = "feedback good";
                 completeRoom("room5", "r5-reveal");
               }
@@ -1089,14 +1125,14 @@
         document.getElementById("r6-try").addEventListener("click", function () {
           if (!state.key) {
             lockBody.classList.remove("shake"); void lockBody.offsetWidth; lockBody.classList.add("shake");
-            r6Feedback.textContent = "The wheels turn, but the shackle won’t budge — this lock won’t open without the brass key from Room 5.";
+            r6Feedback.textContent = "The wheels turn, but the shackle won’t budge — this lock won’t open without the brass key from the Chapel Candles.";
             r6Feedback.className = "feedback bad";
             return;
           }
           var attempt = wheels.join("");
           if (attempt === CODE.join("")) {
             completeRoom("room6", null);
-            r6Feedback.textContent = "Click. Click. Click. CLICK. Key turns, code holds — it’s open.";
+            r6Feedback.textContent = "Click. Click. Click. CLICK. Key turns, code holds — the Castle Gate swings open. Well done, Queen.";
             r6Feedback.className = "feedback good";
             launchConfetti();
             setTimeout(function () { show("reveal"); }, 900);
@@ -1108,14 +1144,14 @@
         });
         makeHints("r6-hint-btn", "r6-hints", [
           "All four digits are in the clue list below — they go in room order: 1, 2, 3, 4.",
-          "The code alone isn’t enough: the lock also needs the brass key from Room 5. If the candles aren’t done, the lock won’t turn.",
+          "The code alone isn’t enough: the lock also needs the brass key from the Chapel Candles. If the candles aren’t done, the lock won’t turn.",
           "Full code: 2, 8, 1, 4."
         ]);
 
         /* ================= Reveal ================= */
         function launchConfetti() {
           if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-          var colors = ["#f06595", "#c2255c", "#ffa8c5", "#ffffff", "#e64980", "#ffd6e7"];
+          var colors = ["#c9a227", "#e0b93f", "#6d1f3c", "#f7ead7", "#b0526b", "#f2d98c"];
           for (var i = 0; i < 60; i++) {
             var p = document.createElement("div");
             p.className = "confetti-piece";
@@ -1130,6 +1166,143 @@
             (function (el) { setTimeout(function () { el.remove(); }, 5500); })(p);
           }
         }
+
+        /* ================= Gift: escape-room date picker ================= */
+        var MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        var DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        var DOW_LABELS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
+        var giftCal = document.getElementById("gift-cal");
+        var giftChosen = document.getElementById("gift-chosen");
+        var giftSend = document.getElementById("gift-send");
+        var giftFeedback = document.getElementById("gift-feedback");
+        var giftFallback = document.getElementById("gift-fallback");
+        var giftMailto = document.getElementById("gift-mailto");
+        var giftSelected = {};   // "YYYY-MM-DD" -> true
+
+        function pad2(n) { return (n < 10 ? "0" : "") + n; }
+        function isoOf(y, m, d) { return y + "-" + pad2(m + 1) + "-" + pad2(d); }
+        function formatLong(iso) {
+          var parts = iso.split("-");
+          var dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+          return DAY_NAMES[dt.getDay()] + " " + dt.getDate() + " " + MONTH_NAMES[dt.getMonth()] + " " + dt.getFullYear();
+        }
+        function chosenIsos() { return Object.keys(giftSelected).sort(); }
+        function chosenLong() { return chosenIsos().map(formatLong); }
+
+        function renderGiftCal() {
+          giftCal.innerHTML = "";
+          var now = new Date();
+          var todayIso = isoOf(now.getFullYear(), now.getMonth(), now.getDate());
+          for (var off = 0; off < 2; off++) {
+            var base = new Date(now.getFullYear(), now.getMonth() + off, 1);
+            var y = base.getFullYear(), m = base.getMonth();
+            var monthDiv = document.createElement("div");
+            monthDiv.className = "cal-month";
+            var title = document.createElement("h3");
+            title.className = "cal-title";
+            title.textContent = MONTH_NAMES[m] + " " + y;
+            monthDiv.appendChild(title);
+            var grid = document.createElement("div");
+            grid.className = "cal-grid";
+            DOW_LABELS.forEach(function (d) {
+              var s = document.createElement("span");
+              s.className = "cal-dow";
+              s.textContent = d;
+              grid.appendChild(s);
+            });
+            var firstDow = (new Date(y, m, 1).getDay() + 6) % 7;  // Monday-first offset
+            for (var b = 0; b < firstDow; b++) {
+              var blank = document.createElement("span");
+              blank.className = "cal-blank";
+              grid.appendChild(blank);
+            }
+            var daysInMonth = new Date(y, m + 1, 0).getDate();
+            for (var d = 1; d <= daysInMonth; d++) {
+              (function (iso, dayNum) {
+                var btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "cal-day" + (giftSelected[iso] ? " selected" : "");
+                btn.textContent = dayNum;
+                btn.setAttribute("data-date", iso);
+                btn.setAttribute("aria-pressed", giftSelected[iso] ? "true" : "false");
+                btn.setAttribute("aria-label", formatLong(iso));
+                if (iso < todayIso) btn.disabled = true;
+                btn.addEventListener("click", function () {
+                  if (giftSelected[iso]) delete giftSelected[iso];
+                  else giftSelected[iso] = true;
+                  renderGiftCal();
+                  renderGiftChosen();
+                });
+                grid.appendChild(btn);
+              })(isoOf(y, m, d), d);
+            }
+            monthDiv.appendChild(grid);
+            giftCal.appendChild(monthDiv);
+          }
+        }
+
+        function renderGiftChosen() {
+          var list = chosenLong();
+          giftChosen.innerHTML = "";
+          if (list.length === 0) {
+            var none = document.createElement("span");
+            none.className = "gift-none";
+            none.textContent = "No days chosen yet — tap the calendar, Your Majesty.";
+            giftChosen.appendChild(none);
+          } else {
+            list.forEach(function (txt) {
+              var chip = document.createElement("span");
+              chip.className = "gift-chip";
+              chip.textContent = txt;
+              giftChosen.appendChild(chip);
+            });
+          }
+          giftSend.disabled = list.length === 0;
+          var subject = "Escape room dates chosen by the Queen";
+          var body = "The Queen has chosen these days for our escape room:\n\n"
+            + list.map(function (t) { return "- " + t; }).join("\n") + "\n";
+          giftMailto.href = "mailto:nandorpap25@gmail.com?subject=" + encodeURIComponent(subject)
+            + "&body=" + encodeURIComponent(body);
+        }
+
+        giftSend.addEventListener("click", function () {
+          var list = chosenLong();
+          if (list.length === 0) return;
+          giftSend.disabled = true;
+          giftSend.textContent = "Sending…";
+          giftFeedback.textContent = "";
+          giftFeedback.className = "feedback";
+          function onFail() {
+            giftSend.disabled = false;
+            giftSend.textContent = "Send my dates";
+            giftFeedback.textContent = "That didn’t send — try the email link below instead.";
+            giftFeedback.className = "feedback bad";
+            giftFallback.hidden = false;
+          }
+          function onSuccess() {
+            document.getElementById("gift-success-dates").textContent = list.join(", ");
+            document.getElementById("gift-main").hidden = true;
+            document.getElementById("gift-success").hidden = false;
+          }
+          try {
+            fetch("https://formsubmit.co/ajax/nandorpap25@gmail.com", {
+              method: "POST",
+              headers: {"Content-Type": "application/json", "Accept": "application/json"},
+              body: JSON.stringify({
+                _subject: "Escape room dates chosen by the Queen",
+                chosen_dates: list.join(", "),
+                _template: "table"
+              })
+            }).then(function (res) {
+              if (res && res.ok) onSuccess(); else onFail();
+            }).catch(onFail);
+          } catch (e) {
+            onFail();
+          }
+        });
+
+        renderGiftCal();
+        renderGiftChosen();
 
         document.getElementById("play-again").addEventListener("click", function () {
           window.location.reload();
